@@ -62,7 +62,7 @@ Production-ready, enterprise-grade website management tool for Linux servers.
 
 ```bash
 # Clone repository
-git clone https://github.com/akmalfadli/website-manager/website-manager.git
+git clone https://github.com/akmalfadli/website-manager.git
 cd website-manager
 
 # Run installer
