@@ -5,6 +5,7 @@ Production-ready, enterprise-grade website management tool for Linux servers.
 ## 🚀 Features
 
 ### Core Features
+
 - ✅ **Multi-site Management** - Manage unlimited websites on a single server
 - ✅ **PHP Version Control** - Support for multiple PHP versions with easy switching
 - ✅ **Automated SSL** - Automatic SSL certificate installation and renewal
@@ -14,6 +15,7 @@ Production-ready, enterprise-grade website management tool for Linux servers.
 - ✅ **Comprehensive Logging** - Full audit trail of all operations
 
 ### Security Features
+
 - 🔒 **Input Validation** - All user inputs are validated and sanitized
 - 🔒 **SQL Injection Protection** - Parameterized queries and escaping
 - 🔒 **Command Injection Protection** - Proper quoting and validation
@@ -23,6 +25,7 @@ Production-ready, enterprise-grade website management tool for Linux servers.
 - 🔒 **Rollback Support** - Automatic rollback on failures
 
 ### Operations Features
+
 - 📊 **Audit Logging** - Track all changes and operations
 - 📈 **Monitoring Ready** - Structured logs for easy monitoring
 - 🔄 **Automatic Backups** - Scheduled database and file backups
@@ -32,11 +35,13 @@ Production-ready, enterprise-grade website management tool for Linux servers.
 ## 📋 Requirements
 
 ### Operating System
+
 - Ubuntu 20.04 LTS or later (recommended)
 - Debian 10 or later
 - Other Linux distributions (untested)
 
 ### Software Dependencies
+
 - **Nginx** - Web server
 - **MySQL** 5.7+ or MariaDB 10.3+ - Database server
 - **PHP-FPM** 7.4+ - PHP processor (8.2 recommended)
@@ -45,6 +50,7 @@ Production-ready, enterprise-grade website management tool for Linux servers.
 - **rsync** - File synchronization
 
 ### System Requirements
+
 - **CPU**: 2+ cores recommended
 - **RAM**: 2GB+ recommended
 - **Disk**: 10GB+ free space
@@ -89,11 +95,13 @@ sudo chmod 600 /etc/website-manager/config.env
 ### Post-Installation
 
 1. **Edit configuration:**
+
    ```bash
    sudo nano /etc/website-manager/config.env
    ```
 
 2. **Configure MySQL:**
+
    ```bash
    sudo mysql_secure_installation
    ```
@@ -112,6 +120,7 @@ sudo website-manager create
 ```
 
 Follow the interactive prompts to:
+
 1. Enter website name
 2. Enter domain name
 3. Configure database
@@ -248,6 +257,7 @@ export WM_TELEGRAM_CHAT_ID="your_chat_id"
 ### PHP Pool Configuration
 
 Each site gets its own PHP-FPM pool with:
+
 - Dedicated socket
 - Process isolation
 - Resource limits
@@ -257,6 +267,7 @@ Each site gets its own PHP-FPM pool with:
 ### Nginx Configuration
 
 Automatic configuration for:
+
 - **Laravel**: Routes, static files, security headers
 - **WordPress**: Permalinks, wp-admin protection, upload security
 - **Static**: HTML/CSS/JS serving with caching
@@ -317,6 +328,7 @@ sudo website-manager db-check
 ### Common Issues
 
 **Issue: Command not found**
+
 ```bash
 # Check symlink
 ls -la /usr/local/bin/website-manager
@@ -326,6 +338,7 @@ sudo ln -sf /opt/website-manager/bin/website-manager /usr/local/bin/website-mana
 ```
 
 **Issue: MySQL connection failed**
+
 ```bash
 # Test MySQL
 sudo mysql -e "SELECT 1;"
@@ -335,6 +348,7 @@ sudo systemctl status mysql
 ```
 
 **Issue: PHP-FPM not found**
+
 ```bash
 # Install PHP-FPM
 sudo apt install php8.2-fpm
@@ -344,6 +358,7 @@ sudo systemctl status php8.2-fpm
 ```
 
 **Issue: Nginx test failed**
+
 ```bash
 # Test configuration
 sudo nginx -t
@@ -356,6 +371,7 @@ sudo tail /var/log/nginx/error.log
 ```
 
 **Issue: SSL certificate failed**
+
 ```bash
 # Check certbot
 sudo certbot certificates
@@ -512,9 +528,9 @@ Contributions are welcome! Please:
 
 ## 📞 Support
 
-- **Issues**: https://github.com/yourrepo/website-manager/issues
-- **Documentation**: https://github.com/yourrepo/website-manager/wiki
-- **Email**: support@yourcompany.com
+- **Issues**: https://github.com/akmalfadli/website-manager/issues
+- **Documentation**: https://github.com/akmalfadli/website-manager/wiki
+- **Email**: support@perwirateknologi.com
 
 ## 🙏 Acknowledgments
 
