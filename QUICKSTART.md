@@ -10,7 +10,7 @@ sudo apt update
 sudo apt install -y nginx mysql-server sqlite3 certbot python3-certbot-nginx rsync php8.2-fpm php8.2-mysql
 
 # Clone and install
-git clone https://github.com/yourrepo/website-manager.git
+git clone hhttps://github.com/akmalfadli/website-manager.git
 cd website-manager
 sudo ./install.sh
 ```

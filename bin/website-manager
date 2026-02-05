@@ -370,7 +370,7 @@ Configuration: $CONFIG_FILE
 Log File:      $WM_LOG_FILE
 Database:      $WM_DB_PATH
 
-For more information, visit: https://github.com/yourrepo/website-manager
+For more information, visit: https://github.com/akmalfadli/website-manager
 
 EOF
 }

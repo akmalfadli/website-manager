@@ -11,6 +11,7 @@ This version represents a complete refactoring of the original script with enter
 ### Added
 
 #### Security
+
 - ✅ Comprehensive input validation for all user inputs
 - ✅ SQL injection protection with parameterized queries
 - ✅ Command injection protection with proper escaping
@@ -22,6 +23,7 @@ This version represents a complete refactoring of the original script with enter
 - ✅ Rollback mechanism for failed operations
 
 #### Features
+
 - ✅ Modular architecture with separate library files
 - ✅ Structured logging with levels (DEBUG, INFO, WARN, ERROR)
 - ✅ Comprehensive audit logging for all operations
@@ -39,6 +41,7 @@ This version represents a complete refactoring of the original script with enter
 - ✅ CLI with multiple commands
 
 #### Libraries
+
 - ✅ `logger.sh` - Structured logging with color support
 - ✅ `validator.sh` - Input validation and sanitization
 - ✅ `database.sh` - SQLite operations with migrations
@@ -48,6 +51,7 @@ This version represents a complete refactoring of the original script with enter
 - ✅ `site.sh` - High-level site operations
 
 #### Commands
+
 - ✅ `create` - Interactive site creation
 - ✅ `list` - List all sites
 - ✅ `info` - Show site details
@@ -63,6 +67,7 @@ This version represents a complete refactoring of the original script with enter
 - ✅ `help` - Show help
 
 #### Documentation
+
 - ✅ Comprehensive README with examples
 - ✅ Installation guide
 - ✅ Configuration reference
@@ -75,10 +80,12 @@ This version represents a complete refactoring of the original script with enter
 #### From v3.1 to v4.0
 
 **Architecture**
+
 - ❌ Single monolithic script
 - ✅ Modular library system
 
 **Security**
+
 - ❌ No input validation
 - ✅ Comprehensive validation
 - ❌ SQL injection vulnerable
@@ -89,24 +96,28 @@ This version represents a complete refactoring of the original script with enter
 - ✅ Secure password handling
 
 **Error Handling**
+
 - ❌ No rollback
 - ✅ Automatic rollback on failure
 - ❌ Silent failures
 - ✅ Comprehensive error logging
 
 **File Permissions**
+
 - ❌ All files owned by www-data
 - ✅ Dedicated user per site
 - ❌ Loose permissions
 - ✅ Restrictive permissions (750/640)
 
 **Configuration**
+
 - ❌ Hardcoded settings
 - ✅ External configuration file
 - ❌ Hardcoded credentials
 - ✅ Secure credential storage
 
 **Database**
+
 - ❌ Basic schema
 - ✅ Advanced schema with foreign keys, indexes
 - ❌ No audit trail
@@ -115,6 +126,7 @@ This version represents a complete refactoring of the original script with enter
 - ✅ Flexible metadata system
 
 **Logging**
+
 - ❌ Basic echo statements
 - ✅ Structured logging with levels
 - ❌ No log rotation
@@ -123,6 +135,7 @@ This version represents a complete refactoring of the original script with enter
 ### Removed
 
 Features intentionally not ported (pending reimplementation):
+
 - ❌ `migrate_site()` - Needs security review
 - ❌ `backup_site()` - Needs complete rewrite
 - ❌ `edit_config()` - Unsafe direct editing
@@ -133,6 +146,7 @@ Features intentionally not ported (pending reimplementation):
 ### Fixed
 
 **Critical Security Issues**
+
 - 🔒 SQL injection in all database operations
 - 🔒 Command injection via domain names
 - 🔒 Command injection via database names
@@ -143,6 +157,7 @@ Features intentionally not ported (pending reimplementation):
 - 🔒 TOCTOU race conditions
 
 **Operational Issues**
+
 - 🐛 No error handling
 - 🐛 Silent failures
 - 🐛 Inconsistent state after failures
@@ -155,6 +170,7 @@ Features intentionally not ported (pending reimplementation):
 ### Issues Identified
 
 **Critical (P0)**
+
 1. SQL injection vulnerabilities (SQLite and MySQL)
 2. Command injection via unsanitized inputs
 3. Password exposure in command line
@@ -162,46 +178,31 @@ Features intentionally not ported (pending reimplementation):
 5. Unsafe file permissions
 6. No rollback mechanism
 
-**High (P1)**
-7. Missing error handling
-8. Insecure password handling
-9. No audit logging
-10. Race conditions in user creation
-11. Command injection in nginx config
-12. Certbot failures hidden by `|| true`
+**High (P1)** 7. Missing error handling 8. Insecure password handling 9. No audit logging 10. Race conditions in user creation 11. Command injection in nginx config 12. Certbot failures hidden by `|| true`
 
-**Medium (P2)**
-13. Missing disk space checks
-14. No PHP service checks
-15. Unsafe sed operations
-16. Missing MySQL connection tests
-17. No database size limits
-18. Weak PHP security settings
+**Medium (P2)** 13. Missing disk space checks 14. No PHP service checks 15. Unsafe sed operations 16. Missing MySQL connection tests 17. No database size limits 18. Weak PHP security settings
 
-**Low (P3)**
-19. No logging system
-20. Hardcoded credentials
-21. No dry-run mode
-22. Missing health checks
-23. No monitoring integration
+**Low (P3)** 19. No logging system 20. Hardcoded credentials 21. No dry-run mode 22. Missing health checks 23. No monitoring integration
 
 ## Migration Guide: v3.1 → v4.0
 
 ### Before Migration
 
 1. **Backup Everything**
+
    ```bash
    # Backup database
    cp /var/www/sites.db /var/www/sites.db.backup
-   
+
    # Backup sites
    tar -czf /root/sites-backup.tar.gz /var/www/sites
-   
+
    # Backup nginx configs
    tar -czf /root/nginx-backup.tar.gz /etc/nginx/sites-available
    ```
 
 2. **Document Current Sites**
+
    ```bash
    # List all sites
    sqlite3 /var/www/sites.db "SELECT * FROM sites;" > /root/sites-list.txt
@@ -215,26 +216,30 @@ Features intentionally not ported (pending reimplementation):
 ### Migration Steps
 
 1. **Install v4.0**
+
    ```bash
    cd /opt
-   git clone https://github.com/yourrepo/website-manager.git
+   git clone https://github.com/akmalfadli/website-manager.git
    cd website-manager
    sudo ./install.sh
    ```
 
 2. **Migrate Database Schema**
+
    ```bash
    # v4.0 will auto-migrate on first run
    sudo website-manager version
    ```
 
 3. **Verify Configuration**
+
    ```bash
    sudo nano /etc/website-manager/config.env
    # Adjust paths if different from defaults
    ```
 
 4. **Test with New Site**
+
    ```bash
    # Create a test site first
    sudo website-manager create
@@ -250,12 +255,14 @@ Features intentionally not ported (pending reimplementation):
 ### Post-Migration
 
 1. **Verify All Sites**
+
    ```bash
    sudo website-manager list
    # Check each site is listed
    ```
 
 2. **Update Cron Jobs**
+
    ```bash
    crontab -l
    # Old v3.1 cron jobs can be removed
@@ -270,12 +277,14 @@ Features intentionally not ported (pending reimplementation):
 ## Upgrade Path
 
 ### From v3.1
+
 1. Full backup required
 2. Install v4.0 alongside (different paths)
 3. Migrate database schema
 4. Test thoroughly before removing v3.1
 
 ### Future Versions
+
 - v4.1: Backup/restore functionality
 - v4.2: Site migration tools
 - v4.3: Monitoring integration
@@ -338,22 +347,26 @@ None for v4.0 (initial production release)
 ## Future Roadmap
 
 ### v4.1 (Planned)
+
 - [ ] Complete backup/restore functionality
 - [ ] Site migration tool
 - [ ] Import from v3.1 tool
 
 ### v4.2 (Planned)
+
 - [ ] Telegram notifications
 - [ ] Email notifications
 - [ ] Monitoring integration
 - [ ] Health checks
 
 ### v4.3 (Planned)
+
 - [ ] Web interface
 - [ ] API endpoints
 - [ ] Multi-user support
 
 ### v5.0 (Future)
+
 - [ ] Multi-server support
 - [ ] Load balancer integration
 - [ ] Container support
