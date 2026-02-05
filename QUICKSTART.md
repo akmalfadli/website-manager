@@ -33,6 +33,7 @@ sudo website-manager create
 ```
 
 Follow the prompts:
+
 - **Website Name**: My First Site
 - **Domain**: example.com
 - **Database Name**: example_db
@@ -45,31 +46,37 @@ Follow the prompts:
 ## Common Tasks
 
 ### List All Sites
+
 ```bash
 website-manager list
 ```
 
 ### View Site Details
+
 ```bash
 website-manager info example.com
 ```
 
 ### Renew SSL Certificate
+
 ```bash
 website-manager ssl-renew example.com
 ```
 
 ### Change PHP Version
+
 ```bash
 website-manager php-change
 ```
 
 ### Delete a Site
+
 ```bash
 website-manager delete example.com
 ```
 
 ### View Logs
+
 ```bash
 website-manager logs 50
 ```
@@ -112,6 +119,7 @@ Owner:       web_sitename:www-data
 ## PHP Configuration per Site
 
 Each site gets its own:
+
 - ✅ Dedicated Unix socket
 - ✅ Separate error log
 - ✅ Isolated temp directory
@@ -122,18 +130,21 @@ Each site gets its own:
 ## Nginx Configuration Templates
 
 ### Laravel
+
 - Routes via index.php
 - Static file serving
 - Security headers
 - Upload protection
 
 ### WordPress
+
 - Permalink support
 - wp-admin protection
 - Upload security
 - xmlrpc.php disabled
 
 ### Static
+
 - HTML/CSS/JS serving
 - Long cache headers
 - No PHP execution
@@ -151,12 +162,14 @@ Each site gets its own:
 ## Automated Tasks
 
 ### Cron Jobs (Auto-configured)
+
 ```
 Daily   02:00 - Database backup
 Weekly  03:00 - SSL renewal
 ```
 
 ### Log Rotation
+
 ```
 Daily rotation
 30 days retention
@@ -168,17 +181,20 @@ Automatic compression
 ### Site Not Working?
 
 1. **Check site exists**
+
    ```bash
    website-manager info example.com
    ```
 
 2. **Check nginx**
+
    ```bash
    nginx -t
    systemctl status nginx
    ```
 
 3. **Check PHP-FPM**
+
    ```bash
    systemctl status php8.2-fpm
    ```
@@ -192,11 +208,13 @@ Automatic compression
 ### SSL Issues?
 
 1. **Check certificate**
+
    ```bash
    certbot certificates --cert-name example.com
    ```
 
 2. **Test renewal**
+
    ```bash
    certbot renew --cert-name example.com --dry-run
    ```
@@ -209,6 +227,7 @@ Automatic compression
 ### Database Issues?
 
 1. **Check MySQL**
+
    ```bash
    systemctl status mysql
    mysql -e "SHOW DATABASES;"
@@ -291,7 +310,7 @@ After mastering the basics:
 - **Deployment Guide**: DEPLOYMENT.md
 - **Configuration**: /etc/website-manager/config.env
 - **Logs**: /var/log/website-manager/
-- **Issues**: https://github.com/yourrepo/website-manager/issues
+- **Issues**: https://github.com/akmalfadli/website-manager/issues
 
 ---
 

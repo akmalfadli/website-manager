@@ -3,12 +3,14 @@
 ## Executive Summary
 
 **v3.1 Status**: ❌ NOT PRODUCTION READY
+
 - 27+ security vulnerabilities
 - No error handling
 - No rollback support
 - Critical injection flaws
 
 **v4.0 Status**: ✅ PRODUCTION READY
+
 - All critical issues fixed
 - Enterprise-grade security
 - Comprehensive error handling
@@ -17,6 +19,7 @@
 ## Architecture Comparison
 
 ### v3.1 - Monolithic
+
 ```
 website-manager.sh (1 file, ~900 lines)
 ├── All functions in one file
@@ -26,6 +29,7 @@ website-manager.sh (1 file, ~900 lines)
 ```
 
 ### v4.0 - Modular
+
 ```
 /opt/website-manager/
 ├── bin/
@@ -44,30 +48,30 @@ website-manager.sh (1 file, ~900 lines)
 
 ## Security Comparison
 
-| Feature | v3.1 | v4.0 |
-|---------|------|------|
-| **SQL Injection Protection** | ❌ None | ✅ Full |
-| **Command Injection Protection** | ❌ None | ✅ Full |
-| **Input Validation** | ❌ None | ✅ Comprehensive |
-| **Password Security** | ❌ Exposed in logs | ✅ Secure handling |
-| **File Permissions** | ❌ Weak (777/666) | ✅ Strict (750/640) |
-| **User Isolation** | ❌ All www-data | ✅ Per-site users |
-| **PHP Security** | ⚠️ Basic | ✅ Hardened |
-| **Nginx Security** | ⚠️ Basic | ✅ Hardened |
-| **Rollback Support** | ❌ None | ✅ Full |
-| **Audit Logging** | ❌ None | ✅ Complete |
+| Feature                          | v3.1               | v4.0                |
+| -------------------------------- | ------------------ | ------------------- |
+| **SQL Injection Protection**     | ❌ None            | ✅ Full             |
+| **Command Injection Protection** | ❌ None            | ✅ Full             |
+| **Input Validation**             | ❌ None            | ✅ Comprehensive    |
+| **Password Security**            | ❌ Exposed in logs | ✅ Secure handling  |
+| **File Permissions**             | ❌ Weak (777/666)  | ✅ Strict (750/640) |
+| **User Isolation**               | ❌ All www-data    | ✅ Per-site users   |
+| **PHP Security**                 | ⚠️ Basic           | ✅ Hardened         |
+| **Nginx Security**               | ⚠️ Basic           | ✅ Hardened         |
+| **Rollback Support**             | ❌ None            | ✅ Full             |
+| **Audit Logging**                | ❌ None            | ✅ Complete         |
 
 ## Code Quality Comparison
 
-| Aspect | v3.1 | v4.0 |
-|--------|------|------|
-| **Lines of Code** | ~900 | ~2,300 |
-| **Modularity** | ❌ Single file | ✅ 8 modules |
-| **Error Handling** | ❌ Minimal | ✅ Comprehensive |
-| **Logging** | ❌ echo only | ✅ Structured logs |
-| **Documentation** | ⚠️ Comments only | ✅ Full docs |
-| **Testability** | ❌ Difficult | ✅ Modular |
-| **Maintainability** | ❌ Poor | ✅ Excellent |
+| Aspect              | v3.1             | v4.0               |
+| ------------------- | ---------------- | ------------------ |
+| **Lines of Code**   | ~900             | ~2,300             |
+| **Modularity**      | ❌ Single file   | ✅ 8 modules       |
+| **Error Handling**  | ❌ Minimal       | ✅ Comprehensive   |
+| **Logging**         | ❌ echo only     | ✅ Structured logs |
+| **Documentation**   | ⚠️ Comments only | ✅ Full docs       |
+| **Testability**     | ❌ Difficult     | ✅ Modular         |
+| **Maintainability** | ❌ Poor          | ✅ Excellent       |
 
 ## Feature Comparison
 
@@ -158,18 +162,19 @@ website-manager.sh (1 file, ~900 lines)
 
 ## Performance Comparison
 
-| Operation | v3.1 | v4.0 | Change |
-|-----------|------|------|--------|
+| Operation   | v3.1 | v4.0 | Change                  |
+| ----------- | ---- | ---- | ----------------------- |
 | Create Site | ~15s | ~18s | +3s (security overhead) |
-| Delete Site | ~5s | ~6s | +1s (safety checks) |
-| List Sites | <1s | <1s | Same |
-| PHP Change | ~10s | ~12s | +2s (validation) |
+| Delete Site | ~5s  | ~6s  | +1s (safety checks)     |
+| List Sites  | <1s  | <1s  | Same                    |
+| PHP Change  | ~10s | ~12s | +2s (validation)        |
 
 **Note**: v4.0 is slightly slower but much safer. The overhead is validation and safety checks.
 
 ## Database Schema Comparison
 
 ### v3.1 Schema
+
 ```sql
 CREATE TABLE sites (
     id INTEGER PRIMARY KEY,
@@ -183,6 +188,7 @@ CREATE TABLE sites (
 ```
 
 ### v4.0 Schema
+
 ```sql
 CREATE TABLE sites (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -238,6 +244,7 @@ CREATE INDEX idx_audit_site_id ON audit_log(site_id);
 ## Command Interface Comparison
 
 ### v3.1 - Interactive Menu
+
 ```
 1) Create Website
 2) Migrate Website
@@ -251,6 +258,7 @@ CREATE INDEX idx_audit_site_id ON audit_log(site_id);
 ```
 
 ### v4.0 - Modern CLI
+
 ```bash
 website-manager create
 website-manager list
@@ -270,23 +278,27 @@ website-manager help
 ## Configuration Comparison
 
 ### v3.1 - Hardcoded
+
 ```bash
 # In script file
 TELEGRAM_TOKEN="YOUR_TELEGRAM_BOT_TOKEN"
 TELEGRAM_CHAT_ID="YOUR_TELEGRAM_CHAT_ID"
 GDRIVE_FOLDER_ID="YOUR_GOOGLE_DRIVE_FOLDER_ID"
 ```
+
 ❌ Insecure
 ❌ Requires editing script
 ❌ No validation
 
 ### v4.0 - External Config
+
 ```bash
 # /etc/website-manager/config.env
 export WM_TELEGRAM_ENABLED="false"
 export WM_TELEGRAM_TOKEN=""
 export WM_TELEGRAM_CHAT_ID=""
 ```
+
 ✅ Secure (600 permissions)
 ✅ Separate from code
 ✅ Version controlled
@@ -294,21 +306,25 @@ export WM_TELEGRAM_CHAT_ID=""
 ## Logging Comparison
 
 ### v3.1 - Basic Echo
+
 ```bash
 echo "✓ Database created"
 echo "❌ Failed to create database"
 ```
+
 ❌ No structured logging
 ❌ No log levels
 ❌ No log rotation
 ❌ No audit trail
 
 ### v4.0 - Structured Logging
+
 ```bash
 log::info "Creating database: $db_name"
 log::error "Failed to create database"
 log::debug "Query: $query"
 ```
+
 ✅ Log levels (DEBUG/INFO/WARN/ERROR)
 ✅ Timestamps
 ✅ Color output
@@ -330,6 +346,7 @@ log::debug "Query: $query"
 6. ✅ Remove v3.1 when confident
 
 **Not Recommended**: In-place upgrade
+
 - Too risky for production
 - Different architecture
 - Better to migrate gradually
@@ -337,12 +354,14 @@ log::debug "Query: $query"
 ## Cost-Benefit Analysis
 
 ### Costs of Upgrading
+
 - ⏱️ Time: 2-4 hours setup + testing
 - 📚 Learning curve: New CLI interface
 - 🔧 Changes: Different command syntax
 - 📦 Storage: +10MB (minimal)
 
 ### Benefits of Upgrading
+
 - 🔒 Security: 27+ vulnerabilities fixed
 - 📊 Visibility: Audit logging
 - 🛡️ Safety: Rollback support
@@ -357,6 +376,7 @@ log::debug "Query: $query"
 ### For Production Systems: **UPGRADE IMMEDIATELY**
 
 v3.1 has critical security vulnerabilities that could lead to:
+
 - Complete server compromise
 - Data loss
 - Privilege escalation
@@ -366,6 +386,7 @@ v3.1 has critical security vulnerabilities that could lead to:
 ### For Development: **Use v4.0**
 
 Start with v4.0 for:
+
 - Better security
 - Easier debugging
 - Professional tooling
@@ -374,6 +395,7 @@ Start with v4.0 for:
 ### For Legacy Systems: **Plan Migration**
 
 If using v3.1:
+
 1. Schedule upgrade maintenance window
 2. Backup everything
 3. Test v4.0 on staging
@@ -382,15 +404,16 @@ If using v3.1:
 
 ## Support
 
-| Version | Status | Support |
-|---------|--------|---------|
-| v3.1 | ❌ Deprecated | None |
-| v4.0 | ✅ Current | Full support |
-| v4.1 | 🔄 In development | Preview |
+| Version | Status            | Support      |
+| ------- | ----------------- | ------------ |
+| v3.1    | ❌ Deprecated     | None         |
+| v4.0    | ✅ Current        | Full support |
+| v4.1    | 🔄 In development | Preview      |
 
 ## Conclusion
 
 **v4.0 is a complete rewrite** with:
+
 - ✅ All v3.1 security issues fixed
 - ✅ Enterprise-grade architecture
 - ✅ Production-ready features
