@@ -1,0 +1,435 @@
+#!/bin/bash
+# website-manager - Main executable
+# Production-ready website management tool
+# Version: 4.0.0
+
+set -euo pipefail
+
+# Get script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB_DIR="${SCRIPT_DIR}/lib"
+
+# Load configuration
+CONFIG_FILE="/etc/website-manager/config.env"
+if [[ ! -f "$CONFIG_FILE" ]]; then
+    echo "❌ Configuration file not found: $CONFIG_FILE"
+    echo "Please run: sudo ./install.sh"
+    exit 1
+fi
+
+# shellcheck source=/dev/null
+source "$CONFIG_FILE"
+
+# Set defaults
+export WM_LOG_FILE="${WM_LOG_FILE:-/var/log/website-manager/app.log}"
+export WM_DB_PATH="${WM_DB_PATH:-/var/www/sites.db}"
+export WM_WWW_PATH="${WM_WWW_PATH:-/var/www/sites}"
+export WM_BACKUP_PATH="${WM_BACKUP_PATH:-/var/www/backups}"
+
+# Load libraries
+source "$LIB_DIR/logger.sh"
+source "$LIB_DIR/validator.sh"
+source "$LIB_DIR/database.sh"
+source "$LIB_DIR/mysql.sh"
+source "$LIB_DIR/php.sh"
+source "$LIB_DIR/nginx.sh"
+source "$LIB_DIR/site.sh"
+
+# Check root
+if [[ $EUID -ne 0 ]]; then
+    echo "❌ This script must be run as root"
+    echo "Please run: sudo $0 $*"
+    exit 1
+fi
+
+# Initialize
+log::init || {
+    echo "Warning: Failed to initialize logging"
+}
+
+db::init || {
+    log::error "Failed to initialize database"
+    exit 1
+}
+
+# Command functions
+function cmd_create() {
+    echo ""
+    echo "=== CREATE NEW WEBSITE ==="
+    echo ""
+    
+    local site_name domain db_name db_user db_pass php_version site_type ssl_email
+    
+    # Collect input
+    while true; do
+        read -r -p "Website Name: " site_name
+        validator::site_name "$site_name" && break
+    done
+    
+    while true; do
+        read -r -p "Domain (e.g., example.com): " domain
+        validator::domain "$domain" && break
+    done
+    
+    # Check if site exists
+    if db::site_exists "$domain"; then
+        log::error "Site already exists: $domain"
+        return 1
+    fi
+    
+    while true; do
+        read -r -p "Database Name: " db_name
+        validator::db_name "$db_name" && break
+    done
+    
+    while true; do
+        read -r -p "Database User: " db_user
+        validator::username "$db_user" && break
+    done
+    
+    while true; do
+        read -r -s -p "Database Password (min ${WM_MIN_PASSWORD_LENGTH} chars): " db_pass
+        echo ""
+        validator::password "$db_pass" && break
+    done
+    
+    # PHP version selection
+    echo ""
+    php_version=$(php::select_version) || return 1
+    
+    # Site type
+    echo ""
+    echo "Select site type:"
+    echo "  1. Laravel"
+    echo "  2. WordPress"
+    echo "  3. Static HTML"
+    echo "  4. Generic PHP"
+    echo ""
+    
+    while true; do
+        read -r -p "Site type (1-4): " type_choice
+        case "$type_choice" in
+            1) site_type="laravel"; break ;;
+            2) site_type="wordpress"; break ;;
+            3) site_type="static"; break ;;
+            4) site_type="generic"; break ;;
+            *) echo "Invalid choice" ;;
+        esac
+    done
+    
+    # SSL email
+    if [[ "${WM_ENABLE_AUTO_SSL}" == "true" ]]; then
+        echo ""
+        while true; do
+            read -r -p "Email for SSL certificate (or press Enter to skip): " ssl_email
+            if [[ -z "$ssl_email" ]]; then
+                break
+            fi
+            validator::email "$ssl_email" && break
+        done
+    fi
+    
+    # Confirm
+    echo ""
+    echo "=== Summary ==="
+    echo "Name:          $site_name"
+    echo "Domain:        $domain"
+    echo "Type:          $site_type"
+    echo "Database:      $db_name"
+    echo "DB User:       $db_user"
+    echo "PHP Version:   $php_version"
+    echo "SSL Email:     ${ssl_email:-None}"
+    echo ""
+    
+    read -r -p "Create this website? (y/n): " confirm
+    if [[ "$confirm" != "y" ]]; then
+        echo "Cancelled"
+        return 1
+    fi
+    
+    # Create site
+    site::create "$site_name" "$domain" "$db_name" "$db_user" "$db_pass" "$php_version" "$site_type" "$ssl_email"
+}
+
+function cmd_list() {
+    site::list
+}
+
+function cmd_info() {
+    local domain="$1"
+    
+    if [[ -z "$domain" ]]; then
+        site::list
+        echo ""
+        read -r -p "Enter domain: " domain
+    fi
+    
+    site::info "$domain"
+}
+
+function cmd_delete() {
+    local domain="$1"
+    
+    if [[ -z "$domain" ]]; then
+        site::list
+        echo ""
+        read -r -p "Enter domain to delete: " domain
+    fi
+    
+    echo ""
+    echo "⚠️  WARNING: This will delete the website and all its data!"
+    echo ""
+    read -r -p "Type the domain name to confirm: " confirm_domain
+    
+    if [[ "$confirm_domain" != "$domain" ]]; then
+        echo "❌ Domain mismatch. Deletion cancelled."
+        return 1
+    fi
+    
+    read -r -p "Permanently delete files? (y/n, default: n): " purge
+    local purge_flag="false"
+    if [[ "$purge" == "y" ]]; then
+        purge_flag="true"
+    fi
+    
+    site::delete "$domain" "$purge_flag"
+}
+
+function cmd_ssl_renew() {
+    local domain="$1"
+    
+    if [[ -z "$domain" ]]; then
+        site::list
+        echo ""
+        read -r -p "Enter domain (or 'all' for all sites): " domain
+    fi
+    
+    if [[ "$domain" == "all" ]]; then
+        log::info "Renewing SSL for all sites..."
+        certbot renew --quiet
+        nginx::reload
+        log::success "SSL certificates renewed"
+    else
+        site::renew_ssl "$domain"
+    fi
+}
+
+function cmd_ssl_status() {
+    local domain="$1"
+    
+    if [[ -z "$domain" ]]; then
+        certbot certificates
+    else
+        certbot certificates --cert-name "$domain"
+    fi
+}
+
+function cmd_php_change() {
+    site::list
+    echo ""
+    
+    local domain
+    read -r -p "Enter domain: " domain
+    
+    if ! db::site_exists "$domain"; then
+        log::error "Site does not exist: $domain"
+        return 1
+    fi
+    
+    local current_version site_user
+    current_version=$(db::get_field "$domain" "php_version")
+    site_user=$(db::get_field "$domain" "linux_user")
+    
+    echo ""
+    echo "Current PHP version: $current_version"
+    echo ""
+    echo "Select new PHP version:"
+    
+    local new_version
+    new_version=$(php::select_version) || return 1
+    
+    if [[ "$current_version" == "$new_version" ]]; then
+        log::warn "Same PHP version selected: $new_version"
+        return 0
+    fi
+    
+    local site_path="${WM_WWW_PATH}/${domain}"
+    
+    log::info "Changing PHP version: $current_version → $new_version"
+    
+    # Change PHP version
+    local new_socket
+    new_socket=$(php::change_version "$domain" "$current_version" "$new_version" "$site_user" "$site_path") || return 1
+    
+    # Update nginx configuration
+    local old_socket="${WM_PHP_RUN_DIR}/php${current_version}-fpm-${domain}.sock"
+    nginx::update_php_socket "$domain" "$old_socket" "$new_socket" || return 1
+    
+    # Update database
+    db::update_site "$domain" "php_version" "$new_version"
+    
+    # Audit log
+    local site_id
+    site_id=$(db::query "SELECT id FROM sites WHERE domain='$(validator::sanitize_sqlite "$domain")';" | tail -n 1)
+    db::audit "php_version_changed" "$site_id" "${USER:-system}" "From: $current_version, To: $new_version"
+    
+    log::success "PHP version changed successfully"
+}
+
+function cmd_backup() {
+    local domain="$1"
+    
+    if [[ -z "$domain" ]]; then
+        site::list
+        echo ""
+        read -r -p "Enter domain (or 'all' for all sites): " domain
+    fi
+    
+    echo "Backup feature coming soon..."
+    # TODO: Implement backup functionality
+}
+
+function cmd_db_backup() {
+    log::info "Backing up sites database..."
+    db::backup
+}
+
+function cmd_db_check() {
+    db::check
+}
+
+function cmd_logs() {
+    local lines="${1:-50}"
+    
+    if [[ -f "$WM_LOG_FILE" ]]; then
+        tail -n "$lines" "$WM_LOG_FILE"
+    else
+        echo "Log file not found: $WM_LOG_FILE"
+    fi
+}
+
+function cmd_audit() {
+    local limit="${1:-50}"
+    
+    echo ""
+    echo "=== Audit Log (last $limit entries) ==="
+    db::get_audit_log "$limit" | column -t -s '|'
+}
+
+function cmd_version() {
+    echo "Website Manager v${WM_VERSION}"
+    echo ""
+    echo "System Information:"
+    echo "  Nginx:   $(nginx::version)"
+    echo "  MySQL:   $(mysql::get_version)"
+    echo "  SQLite:  $(sqlite3 --version | cut -d' ' -f1)"
+    echo ""
+    echo "PHP Versions:"
+    php::get_installed_versions | while read -r ver; do
+        echo "  PHP $ver: $(php::get_version_info "$ver")"
+    done
+}
+
+function cmd_help() {
+    cat <<EOF
+
+Website Manager v${WM_VERSION}
+Production-ready website management tool
+
+Usage: website-manager [COMMAND] [OPTIONS]
+
+Commands:
+  create              Create a new website
+  list                List all websites
+  info <domain>       Show website information
+  delete <domain>     Delete a website
+  
+  ssl-renew [domain]  Renew SSL certificate
+  ssl-status [domain] Show SSL certificate status
+  
+  php-change          Change PHP version for a site
+  
+  backup [domain]     Backup a website (or all)
+  db-backup           Backup the sites database
+  db-check            Check database integrity
+  
+  logs [lines]        Show application logs
+  audit [limit]       Show audit log
+  
+  version             Show version information
+  help                Show this help message
+
+Examples:
+  website-manager create
+  website-manager list
+  website-manager info example.com
+  website-manager ssl-renew all
+  website-manager logs 100
+
+Configuration: $CONFIG_FILE
+Log File:      $WM_LOG_FILE
+Database:      $WM_DB_PATH
+
+For more information, visit: https://github.com/yourrepo/website-manager
+
+EOF
+}
+
+# Main command router
+function main() {
+    local command="${1:-help}"
+    shift || true
+    
+    case "$command" in
+        create)
+            cmd_create "$@"
+            ;;
+        list|ls)
+            cmd_list "$@"
+            ;;
+        info|show)
+            cmd_info "$@"
+            ;;
+        delete|remove|rm)
+            cmd_delete "$@"
+            ;;
+        ssl-renew|renew-ssl)
+            cmd_ssl_renew "$@"
+            ;;
+        ssl-status|ssl)
+            cmd_ssl_status "$@"
+            ;;
+        php-change|change-php)
+            cmd_php_change "$@"
+            ;;
+        backup)
+            cmd_backup "$@"
+            ;;
+        db-backup)
+            cmd_db_backup "$@"
+            ;;
+        db-check)
+            cmd_db_check "$@"
+            ;;
+        logs|log)
+            cmd_logs "$@"
+            ;;
+        audit)
+            cmd_audit "$@"
+            ;;
+        version|--version|-v)
+            cmd_version
+            ;;
+        help|--help|-h)
+            cmd_help
+            ;;
+        *)
+            echo "Unknown command: $command"
+            echo "Run 'website-manager help' for usage information"
+            exit 1
+            ;;
+    esac
+}
+
+# Run main
+main "$@"
